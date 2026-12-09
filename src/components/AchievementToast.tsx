@@ -23,7 +23,7 @@ export function AchievementToast({ achievement, onDismiss }: AchievementToastPro
           style={{ boxShadow: '0 0 20px var(--neon), 0 0 40px var(--neon-dim)' }}
           onClick={onDismiss}
         >
-          <div className="text-[0.55rem] tracking-[3px] text-[--neon-faint] uppercase mb-1">
+          <div className="text-[0.55rem] tracking-[3px] text-[--neon-text-faint] uppercase mb-1">
             Achievement Unlocked!
           </div>
           <div className="flex items-center gap-2">
@@ -32,7 +32,7 @@ export function AchievementToast({ achievement, onDismiss }: AchievementToastPro
               <div className="text-[0.75rem] text-[--neon] tracking-[1px]">
                 {achievement.title}
               </div>
-              <div className="text-[0.55rem] text-[--neon-dim]">
+              <div className="text-[0.55rem] text-[--neon-text-dim]">
                 {achievement.description}
               </div>
             </div>

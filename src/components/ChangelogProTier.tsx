@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /* ------------------------------------------------------------------ */
@@ -25,7 +25,7 @@ const CHANGELOG = [
     version: 'v6.5.0',
     date: 'Last week',
     tag: 'STABLE',
-    tagColor: '#4488ff',
+    tagColor: '#6ca4ff',
     entries: [
       'Added support for translating errors you caused yourself',
       'Now detects when you\'re about to mass-Google the error',
@@ -61,7 +61,7 @@ const CHANGELOG = [
     version: 'v6.0.0',
     date: 'The beginning',
     tag: 'BREAKING',
-    tagColor: '#ff4444',
+    tagColor: '#ff6b6b',
     entries: [
       'Initial release: 48 error types, 5 personas, 0 solutions',
       'Therapist mode approved by zero licensed professionals',
@@ -85,28 +85,48 @@ const PRO_FEATURES = [
 
 export function ChangelogProTier() {
   const [activeTab, setActiveTab] = useState<'changelog' | 'pro'>('changelog');
+  const [proNotice, setProNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
+  const handleUpgradeClick = () => {
+    setProNotice('Just kidding. This is free. Like your therapy should be.');
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setProNotice(null), 5000);
+  };
 
   return (
     <div className="mb-6 border border-[--neon-ghost] overflow-hidden">
       {/* Tab switcher */}
-      <div className="flex border-b border-[--neon-ghost]">
+      <div className="flex border-b border-[--neon-ghost]" role="tablist" aria-label="Changelog and Pro Tier">
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'changelog'}
           onClick={() => setActiveTab('changelog')}
           className={`flex-1 text-[0.6rem] py-2.5 tracking-[2px] uppercase font-[inherit] cursor-pointer border-none transition-colors ${
             activeTab === 'changelog'
               ? 'bg-[#ff006611] text-[--neon] border-b-2 border-b-[--neon]'
-              : 'bg-transparent text-[--neon-faint] hover:bg-[#ff006608]'
+              : 'bg-transparent text-[--neon-text-faint] hover:bg-[#ff006608]'
           }`}
           style={activeTab === 'changelog' ? { borderBottom: '2px solid var(--neon)' } : {}}
         >
           CHANGELOG
         </button>
         <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'pro'}
           onClick={() => setActiveTab('pro')}
           className={`flex-1 text-[0.6rem] py-2.5 tracking-[2px] uppercase font-[inherit] cursor-pointer border-none transition-colors ${
             activeTab === 'pro'
               ? 'bg-[#ff006611] text-[--neon] border-b-2 border-b-[--neon]'
-              : 'bg-transparent text-[--neon-faint] hover:bg-[#ff006608]'
+              : 'bg-transparent text-[--neon-text-faint] hover:bg-[#ff006608]'
           }`}
           style={activeTab === 'pro' ? { borderBottom: '2px solid var(--neon)' } : {}}
         >
@@ -144,13 +164,13 @@ export function ChangelogProTier() {
                         {release.tag}
                       </span>
                     )}
-                    <span className="text-[0.45rem] text-[--neon-ghost]">{release.date}</span>
+                    <span className="text-[0.45rem] text-[--neon-text-ghost]">{release.date}</span>
                   </div>
                   {/* Entry list */}
                   <div className="space-y-1 pl-3 border-l border-[--neon-ghost]">
                     {release.entries.map((entry, i) => (
-                      <div key={i} className="text-[0.55rem] text-[--neon-dim] leading-relaxed flex items-start gap-1.5">
-                        <span className="text-[--neon-faint] mt-0.5 shrink-0">-</span>
+                      <div key={i} className="text-[0.55rem] text-[--neon-text-dim] leading-relaxed flex items-start gap-1.5">
+                        <span className="text-[--neon-text-faint] mt-0.5 shrink-0">-</span>
                         <span>{entry}</span>
                       </div>
                     ))}
@@ -172,7 +192,7 @@ export function ChangelogProTier() {
               className="px-4 py-4 text-center border-b border-[--neon-ghost]"
               style={{ background: 'linear-gradient(180deg, #1a0020 0%, #0a0010 100%)' }}
             >
-              <div className="text-[0.45rem] text-[--neon-faint] tracking-[4px] uppercase mb-1">
+              <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[4px] uppercase mb-1">
                 Introducing
               </div>
               <div
@@ -181,7 +201,7 @@ export function ChangelogProTier() {
               >
                 ERROR TRANSLATOR PRO
               </div>
-              <div className="text-[0.55rem] text-[--neon-dim] tracking-[1px]">
+              <div className="text-[0.55rem] text-[--neon-text-dim] tracking-[1px]">
                 Enterprise Emotional Support Suite
               </div>
             </div>
@@ -190,9 +210,9 @@ export function ChangelogProTier() {
             <div className="px-4 py-3 border-b border-[--neon-ghost] text-center">
               <div className="flex items-baseline justify-center gap-1">
                 <span className="text-[1.5rem] text-[--neon] font-bold">$999</span>
-                <span className="text-[0.55rem] text-[--neon-faint]">/dev/month</span>
+                <span className="text-[0.55rem] text-[--neon-text-faint]">/dev/month</span>
               </div>
-              <div className="text-[0.45rem] text-[--neon-ghost] mt-0.5">
+              <div className="text-[0.45rem] text-[--neon-text-ghost] mt-0.5">
                 billed annually | your soul accepted as payment
               </div>
             </div>
@@ -201,10 +221,10 @@ export function ChangelogProTier() {
             <div className="p-4 space-y-2 max-h-[250px] overflow-y-auto">
               {PRO_FEATURES.map((feat) => (
                 <div key={feat.title} className="flex items-start gap-2 p-2 border border-[--neon-ghost] hover:border-[--neon-border] transition-colors">
-                  <span className="text-base shrink-0">{feat.icon}</span>
+                  <span className="text-base shrink-0" aria-hidden="true">{feat.icon}</span>
                   <div>
                     <div className="text-[0.58rem] text-[--neon] tracking-[1px]">{feat.title}</div>
-                    <div className="text-[0.48rem] text-[--neon-faint] mt-0.5">{feat.desc}</div>
+                    <div className="text-[0.48rem] text-[--neon-text-faint] mt-0.5">{feat.desc}</div>
                   </div>
                 </div>
               ))}
@@ -213,15 +233,21 @@ export function ChangelogProTier() {
             {/* CTA */}
             <div className="px-4 py-3 border-t border-[--neon-ghost]">
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                onClick={() => alert('Just kidding. This is free. Like your therapy should be.')}
+                onClick={handleUpgradeClick}
                 className="w-full text-[0.6rem] py-2.5 tracking-[2px] font-[inherit] cursor-pointer border border-[--neon] text-[--neon] bg-transparent hover:bg-[--neon] hover:text-black transition-colors"
                 style={{ boxShadow: '0 0 15px #ff006633' }}
               >
                 UPGRADE NOW (JK IT'S FREE)
               </motion.button>
-              <div className="text-[0.4rem] text-[--neon-ghost] text-center mt-1.5 tracking-[1px]">
+              {proNotice && (
+                <div role="status" className="text-[0.55rem] text-[--neon-text-dim] text-center mt-2">
+                  {proNotice}
+                </div>
+              )}
+              <div className="text-[0.4rem] text-[--neon-text-ghost] text-center mt-1.5 tracking-[1px]">
                 30-day free trial | No credit card needed | No actual support
               </div>
             </div>

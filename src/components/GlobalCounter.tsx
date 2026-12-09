@@ -15,7 +15,7 @@ export function GlobalCounter({ count }: GlobalCounterProps) {
     <motion.div
       initial={{ opacity: 0, y: -5 }}
       animate={{ opacity: 1, y: 0 }}
-      className="text-center mb-1 text-[0.55rem] text-[--neon-border] tracking-[2px]"
+      className="text-center mb-1 text-[0.55rem] text-[--neon-text-ghost] tracking-[2px]"
     >
       <span>{count.toLocaleString()} ERROR{count !== 1 ? 'S' : ''} TRANSLATED</span>
       <span className="mx-2">--</span>

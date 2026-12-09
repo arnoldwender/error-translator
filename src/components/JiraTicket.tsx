@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ErrorEntry, Persona } from '../data/errors';
 import { PERSONA_META } from '../data/errors';
@@ -52,15 +52,22 @@ const ACCEPTANCE_CRITERIA = [
 
 /* Priority descriptions */
 const PRIORITIES = [
-  { label: 'Highest', desc: 'developer questioning life choices', color: '#ff0066', icon: '!!!' },
-  { label: 'High', desc: 'developer considering career change', color: '#ff4444', icon: '!!' },
-  { label: 'Medium', desc: 'developer mildly inconvenienced', color: '#ffaa00', icon: '!' },
-  { label: 'Low', desc: 'developer will fix it "later"', color: '#4488ff', icon: '...' },
+  { label: 'Highest', desc: 'developer questioning life choices', color: '#ff3b8b', icon: '!!!' },
+  { label: 'High', desc: 'developer considering career change', color: '#ff6b6b', icon: '!!' },
+  { label: 'Medium', desc: 'developer mildly inconvenienced', color: '#ffbb33', icon: '!' },
+  { label: 'Low', desc: 'developer will fix it "later"', color: '#6ca4ff', icon: '...' },
 ];
 
 export function JiraTicket({ result, persona }: JiraTicketProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const seed = hash(result.code + persona);
   const issueNum = 1000 + (seed % 9000);
@@ -98,20 +105,23 @@ export function JiraTicket({ result, persona }: JiraTicketProps) {
     ].join('\n');
     navigator.clipboard.writeText(ticket).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
   }, [issueNum, result, persona, translation, priority, pmComment, criteria1, criteria2, seed]);
 
   return (
     <div className="mb-4">
       <motion.button
+        type="button"
+        aria-expanded={isOpen}
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.99 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between text-[0.62rem] tracking-[2px] text-[--neon-dim] uppercase bg-transparent border border-[--neon-ghost] px-4 py-2.5 font-[inherit] cursor-pointer hover:border-[--neon-border] transition-colors"
+        className="w-full flex items-center justify-between text-[0.62rem] tracking-[2px] text-[--neon-text-dim] uppercase bg-transparent border border-[--neon-ghost] px-4 py-2.5 font-[inherit] cursor-pointer hover:border-[--neon-border] transition-colors"
       >
         <span>GENERATE JIRA TICKET</span>
-        <span className="text-[--neon-faint]">{isOpen ? '▲' : '▼'}</span>
+        <span className="text-[--neon-text-faint]">{isOpen ? '▲' : '▼'}</span>
       </motion.button>
 
       <AnimatePresence>
@@ -131,10 +141,10 @@ export function JiraTicket({ result, persona }: JiraTicketProps) {
               >
                 <div className="flex items-center gap-2">
                   {/* Fake Jira icon */}
-                  <div className="w-4 h-4 border border-[#4488ff44] flex items-center justify-center text-[0.45rem] text-[#4488ff]">
+                  <div className="w-4 h-4 border border-[#6ca4ff66] flex items-center justify-center text-[0.45rem] text-[#6ca4ff]">
                     J
                   </div>
-                  <span className="text-[0.6rem] text-[#4488ff] tracking-[1px] font-bold">
+                  <span className="text-[0.6rem] text-[#6ca4ff] tracking-[1px] font-bold">
                     FEELINGS-{issueNum}
                   </span>
                 </div>
@@ -156,44 +166,44 @@ export function JiraTicket({ result, persona }: JiraTicketProps) {
               {/* Meta grid */}
               <div className="grid grid-cols-2 border-b border-[--neon-ghost]">
                 <div className="px-4 py-2 border-r border-[--neon-ghost]">
-                  <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Priority</div>
+                  <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Priority</div>
                   <div className="text-[0.58rem]" style={{ color: priority.color }}>
                     {priority.label} ({priority.desc})
                   </div>
                 </div>
                 <div className="px-4 py-2">
-                  <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Story Points</div>
-                  <div className="text-[0.58rem] text-[--neon-dim]">Infinity</div>
+                  <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Story Points</div>
+                  <div className="text-[0.58rem] text-[--neon-text-dim]">Infinity</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 border-b border-[--neon-ghost]">
                 <div className="px-4 py-2 border-r border-[--neon-ghost]">
-                  <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Reporter</div>
-                  <div className="text-[0.58rem] text-[--neon-dim]">The Runtime</div>
+                  <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Reporter</div>
+                  <div className="text-[0.58rem] text-[--neon-text-dim]">The Runtime</div>
                 </div>
                 <div className="px-4 py-2">
-                  <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Sprint</div>
-                  <div className="text-[0.58rem] text-[--neon-dim]">Emotional Recovery #{Math.floor(seed % 42)}</div>
+                  <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Sprint</div>
+                  <div className="text-[0.58rem] text-[--neon-text-dim]">Emotional Recovery #{Math.floor(seed % 42)}</div>
                 </div>
               </div>
 
               {/* Description */}
               <div className="px-4 py-3 border-b border-[--neon-ghost]">
-                <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-1">Description</div>
-                <div className="text-[0.6rem] text-[--neon-dim] leading-relaxed italic">
+                <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-1">Description</div>
+                <div className="text-[0.6rem] text-[--neon-text-dim] leading-relaxed italic">
                   {meta.icon} [{meta.label} Mode] {translation}
                 </div>
               </div>
 
               {/* Acceptance criteria */}
               <div className="px-4 py-3 border-b border-[--neon-ghost]">
-                <div className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase mb-1.5">Acceptance Criteria</div>
+                <div className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-1.5">Acceptance Criteria</div>
                 <div className="space-y-1">
                   {[criteria1, criteria2, 'No regressions in developer morale'].map((c, i) => (
                     <div key={i} className="flex items-start gap-1.5">
-                      <span className="text-[0.55rem] text-[--neon-ghost] mt-px">[ ]</span>
-                      <span className="text-[0.55rem] text-[--neon-dim]">{c}</span>
+                      <span className="text-[0.55rem] text-[--neon-text-ghost] mt-px">[ ]</span>
+                      <span className="text-[0.55rem] text-[--neon-text-dim]">{c}</span>
                     </div>
                   ))}
                 </div>
@@ -204,13 +214,13 @@ export function JiraTicket({ result, persona }: JiraTicketProps) {
                 style={{ background: '#0a001a' }}
               >
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <div className="w-4 h-4 rounded-full bg-[#4488ff22] border border-[#4488ff33] flex items-center justify-center text-[0.4rem] text-[#4488ff]">
+                  <div className="w-4 h-4 rounded-full bg-[#6ca4ff22] border border-[#6ca4ff44] flex items-center justify-center text-[0.4rem] text-[#6ca4ff]">
                     PM
                   </div>
-                  <span className="text-[0.45rem] text-[#4488ff] tracking-[1px]">Product Manager</span>
-                  <span className="text-[0.4rem] text-[--neon-ghost]">- 2 minutes ago</span>
+                  <span className="text-[0.45rem] text-[#6ca4ff] tracking-[1px]">Product Manager</span>
+                  <span className="text-[0.4rem] text-[--neon-text-ghost]">- 2 minutes ago</span>
                 </div>
-                <div className="text-[0.58rem] text-[--neon-dim] italic pl-6">
+                <div className="text-[0.58rem] text-[--neon-text-dim] italic pl-6">
                   "{pmComment}"
                 </div>
               </div>
@@ -218,10 +228,11 @@ export function JiraTicket({ result, persona }: JiraTicketProps) {
               {/* Copy button */}
               <div className="px-4 py-2">
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={copyTicket}
-                  className="w-full text-[0.55rem] border border-[--neon-border] py-2 bg-transparent text-[--neon-dim] font-[inherit] cursor-pointer tracking-[2px] hover:bg-[#ff006622] hover:text-[--neon] transition-colors"
+                  className="w-full text-[0.55rem] border border-[--neon-border] py-2 bg-transparent text-[--neon-text-dim] font-[inherit] cursor-pointer tracking-[2px] hover:bg-[#ff006622] hover:text-[--neon] transition-colors"
                 >
                   {copied ? '✓ TICKET COPIED TO CLIPBOARD' : 'COPY TICKET AS TEXT'}
                 </motion.button>

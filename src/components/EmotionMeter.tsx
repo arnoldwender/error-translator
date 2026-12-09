@@ -10,11 +10,11 @@ interface EmotionMeterProps {
 }
 
 const FACES: Record<number, { emoji: string; label: string; color: string }> = {
-  0: { emoji: '😐', label: 'Waiting...', color: '#888' },
+  0: { emoji: '😐', label: 'Waiting...', color: '#9e9e9e' },
   1: { emoji: '😐', label: 'Mild annoyance', color: '#ffcc00' },
   2: { emoji: '😰', label: 'Moderate suffering', color: '#ff9900' },
-  3: { emoji: '😱', label: 'Severe distress', color: '#ff4400' },
-  4: { emoji: '💀', label: 'Critical meltdown', color: '#ff0066' },
+  3: { emoji: '😱', label: 'Severe distress', color: '#ff6b4a' },
+  4: { emoji: '💀', label: 'Critical meltdown', color: '#ff2e82' },
 };
 
 export function EmotionMeter({ severity }: EmotionMeterProps) {
@@ -24,7 +24,7 @@ export function EmotionMeter({ severity }: EmotionMeterProps) {
 
   return (
     <div className="mb-4 border border-[--neon-ghost] p-3">
-      <div className="text-[0.58rem] tracking-[3px] text-[--neon-faint] mb-2 uppercase">
+      <div className="text-[0.58rem] tracking-[3px] text-[--neon-text-faint] mb-2 uppercase">
         Emotional Damage Meter
       </div>
       <div className="flex items-center gap-3">

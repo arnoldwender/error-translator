@@ -1,5 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Persona } from '../data/errors';
+import {
+  loadAchievementsState,
+  saveAchievementsState,
+  type AchievementsState,
+} from '../utils/storage';
 
 /* ------------------------------------------------------------------ */
 /* Achievement system — tracks milestones and shows toast notifs       */
@@ -22,30 +27,17 @@ const ALL_ACHIEVEMENTS: Achievement[] = [
   { id: 'sharer', title: 'Misery Loves Company', description: 'Copied a translation to share', icon: '📤' },
 ];
 
-function loadState(): { unlocked: string[]; personas: Persona[]; sessionCount: number; dramaCount: number; totalCount: number } {
-  try {
-    const raw = localStorage.getItem('et_achievements');
-    if (raw) return JSON.parse(raw);
-  } catch { /* noop */ }
-  return { unlocked: [], personas: [], sessionCount: 0, dramaCount: 0, totalCount: 0 };
-}
-
-function saveState(state: ReturnType<typeof loadState>) {
-  try {
-    localStorage.setItem('et_achievements', JSON.stringify(state));
-  } catch { /* noop */ }
-}
-
 export function useAchievements() {
-  const [state, setState] = useState(loadState);
-  const loadedState = useRef(state);
+  const [state, setState] = useState<AchievementsState>(loadAchievementsState);
+  const hasInteractedRef = useRef(false);
+  const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [newAchievement, setNewAchievement] = useState<Achievement | null>(null);
 
   /* Save to localStorage only after the user changed something: writing the untouched
      initial state on page load is storage without user action (§ 25 Abs. 1 TDDDG) */
   useEffect(() => {
-    if (state === loadedState.current) return;
-    saveState(state);
+    if (!hasInteractedRef.current) return;
+    saveAchievementsState(state);
   }, [state]);
 
   /* Auto-dismiss toast after 4 seconds */
@@ -56,9 +48,16 @@ export function useAchievements() {
     }
   }, [newAchievement]);
 
+  useEffect(() => {
+    return () => {
+      if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+    };
+  }, []);
+
   const unlock = useCallback((id: string) => {
     const achievement = ALL_ACHIEVEMENTS.find((a) => a.id === id);
     if (!achievement) return;
+    hasInteractedRef.current = true;
     setState((prev) => {
       if (prev.unlocked.includes(id)) return prev;
       setNewAchievement(achievement);
@@ -67,6 +66,7 @@ export function useAchievements() {
   }, []);
 
   const recordTranslation = useCallback((persona: Persona) => {
+    hasInteractedRef.current = true;
     setState((prev) => {
       const newTotal = prev.totalCount + 1;
       const newSession = prev.sessionCount + 1;
@@ -80,8 +80,9 @@ export function useAchievements() {
   const checkAchievements = useCallback((persona: Persona) => {
     recordTranslation(persona);
 
+    if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
     /* Use timeout so state is updated before checking */
-    setTimeout(() => {
+    checkTimerRef.current = setTimeout(() => {
       setState((prev) => {
         const toUnlock: string[] = [];
 
@@ -92,6 +93,7 @@ export function useAchievements() {
         if (prev.dramaCount >= 5 && !prev.unlocked.includes('drama_fan')) toUnlock.push('drama_fan');
 
         if (toUnlock.length > 0) {
+          hasInteractedRef.current = true;
           const first = ALL_ACHIEVEMENTS.find((a) => a.id === toUnlock[0]);
           if (first) setNewAchievement(first);
           return { ...prev, unlocked: [...prev.unlocked, ...toUnlock] };

@@ -17,7 +17,7 @@ export function Header({ translationCount, onSoundToggle }: HeaderProps) {
   return (
     <header className="text-center mb-8 border-b border-[--neon-border] pb-6">
       <div className="flex justify-between items-start mb-2">
-        <div className="text-[0.65rem] tracking-[6px] text-[--neon-ghost] uppercase flex-1">
+        <div className="text-[0.65rem] tracking-[6px] text-[--neon-text-ghost] uppercase flex-1">
           Arnold Wender Emotional Debug Suite
         </div>
         <SoundToggle onToggle={onSoundToggle} />
@@ -33,11 +33,11 @@ export function Header({ translationCount, onSoundToggle }: HeaderProps) {
         {title}
       </h1>
 
-      <div className="text-[0.7rem] text-[--neon-dim] tracking-[2px]">
+      <div className="text-[0.7rem] text-[--neon-text-dim] tracking-[2px]">
         v6.6.6 -- BECAUSE ERRORS HAVE FEELINGS TOO
       </div>
 
-      <div className="mt-3 flex justify-center gap-6 text-[0.6rem] text-[--neon-faint] flex-wrap">
+      <div className="mt-3 flex justify-center gap-6 text-[0.6rem] text-[--neon-text-faint] flex-wrap">
         <span>EMPATHY ENABLED</span>
         <span>STACK TRACE THERAPY</span>
         <span>48 ERROR TYPES</span>

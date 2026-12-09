@@ -1,40 +1,30 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { ERROR_DATABASE, EASTER_EGGS, TRANSLATE_LOGS } from '../data/errors';
 import type { ErrorEntry, Persona } from '../data/errors';
+import { loadGlobalCount, saveGlobalCount } from '../utils/storage';
 
 export type Phase = 'idle' | 'translating' | 'done';
-
-/* Global counter persisted in localStorage */
-function getGlobalCount(): number {
-  try {
-    return parseInt(localStorage.getItem('et_globalCount') || '0', 10) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function setGlobalCount(n: number) {
-  try {
-    localStorage.setItem('et_globalCount', String(n));
-  } catch { /* noop */ }
-}
 
 export function useTranslation() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [result, setResult] = useState<ErrorEntry | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
-  const [count, setCount] = useState(getGlobalCount);
+  const [count, setCount] = useState(loadGlobalCount);
   const [persona, setPersona] = useState<Persona>('therapist');
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
   const translate = useCallback((input: string) => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+
     /* Easter egg: empty input */
     const trimmed = input.trim();
     const isEmptyEaster = trimmed === '';
-
-    if (isEmptyEaster) {
-      /* Still show logs then the easter egg */
-    }
 
     setPhase('translating');
     setLogs([]);
@@ -48,7 +38,10 @@ export function useTranslation() {
         setLogs((prev) => [...prev, logMessages[i]]);
         i++;
       } else {
-        if (intervalRef.current) clearInterval(intervalRef.current);
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
 
         let match: ErrorEntry;
 
@@ -63,8 +56,8 @@ export function useTranslation() {
         }
 
         setResult(match);
-        const newCount = getGlobalCount() + 1;
-        setGlobalCount(newCount);
+        const newCount = loadGlobalCount() + 1;
+        saveGlobalCount(newCount);
         setCount(newCount);
         setPhase('done');
       }
@@ -72,7 +65,10 @@ export function useTranslation() {
   }, [persona]);
 
   const reset = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
     setPhase('idle');
     setResult(null);
     setLogs([]);

@@ -75,7 +75,7 @@ export function EmotionalTimeline({ result, translationCount }: EmotionalTimelin
   const areaPoints = `0,100 ${linePoints} 280,100`;
 
   /* Color for burnout indicator */
-  const burnoutColor = metrics.burnout > 80 ? '#ff0066' : metrics.burnout > 60 ? '#ff4444' : metrics.burnout > 40 ? '#ffaa00' : '#44ff88';
+  const burnoutColor = metrics.burnout > 80 ? '#ff3b8b' : metrics.burnout > 60 ? '#ff6b6b' : metrics.burnout > 40 ? '#ffbb33' : '#5cff99';
 
   return (
     <motion.div
@@ -91,11 +91,11 @@ export function EmotionalTimeline({ result, translationCount }: EmotionalTimelin
       >
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: burnoutColor }} />
-          <span className="text-[0.6rem] text-[--neon-dim] tracking-[2px] uppercase">
+          <span className="text-[0.6rem] text-[--neon-text-dim] tracking-[2px] uppercase">
             Developer Emotional State
           </span>
         </div>
-        <span className="text-[0.45rem] text-[--neon-ghost] tracking-[1px]">
+        <span className="text-[0.45rem] text-[--neon-text-ghost] tracking-[1px]">
           LAST 60 MIN
         </span>
       </div>
@@ -104,35 +104,35 @@ export function EmotionalTimeline({ result, translationCount }: EmotionalTimelin
       <div className="grid grid-cols-4 border-b border-[--neon-ghost]">
         {/* MTTER */}
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.38rem] text-[--neon-faint] tracking-[1px] uppercase mb-0.5">MTTER</div>
+          <div className="text-[0.38rem] text-[--neon-text-faint] tracking-[1px] uppercase mb-0.5">MTTER</div>
           <div className="text-[0.7rem] text-[--neon]">{metrics.mtter}m</div>
-          <div className="text-[0.35rem] text-[--neon-ghost] mt-0.5">Mean Time to Emotional Recovery</div>
+          <div className="text-[0.35rem] text-[--neon-text-ghost] mt-0.5">Mean Time to Emotional Recovery</div>
         </div>
         {/* Burnout Risk */}
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.38rem] text-[--neon-faint] tracking-[1px] uppercase mb-0.5">Burnout Risk</div>
+          <div className="text-[0.38rem] text-[--neon-text-faint] tracking-[1px] uppercase mb-0.5">Burnout Risk</div>
           <div className="text-[0.7rem]" style={{ color: burnoutColor }}>{metrics.burnout}%</div>
-          <div className="text-[0.35rem] text-[--neon-ghost] mt-0.5">
+          <div className="text-[0.35rem] text-[--neon-text-ghost] mt-0.5">
             {metrics.burnout > 80 ? 'CRITICAL' : metrics.burnout > 60 ? 'Elevated' : metrics.burnout > 40 ? 'Moderate' : 'Low'}
           </div>
         </div>
         {/* Coping Score */}
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.38rem] text-[--neon-faint] tracking-[1px] uppercase mb-0.5">Coping Score</div>
-          <div className="text-[0.7rem] text-[--neon-dim]">{metrics.copingScore}/100</div>
-          <div className="text-[0.35rem] text-[--neon-ghost] mt-0.5">Self-assessment</div>
+          <div className="text-[0.38rem] text-[--neon-text-faint] tracking-[1px] uppercase mb-0.5">Coping Score</div>
+          <div className="text-[0.7rem] text-[--neon-text-dim]">{metrics.copingScore}/100</div>
+          <div className="text-[0.35rem] text-[--neon-text-ghost] mt-0.5">Self-assessment</div>
         </div>
         {/* Coffee Required */}
         <div className="px-3 py-2">
-          <div className="text-[0.38rem] text-[--neon-faint] tracking-[1px] uppercase mb-0.5">Coffee Req.</div>
-          <div className="text-[0.7rem] text-[--neon-dim]">{metrics.coffeeNeeded} cups</div>
-          <div className="text-[0.35rem] text-[--neon-ghost] mt-0.5">To survive this</div>
+          <div className="text-[0.38rem] text-[--neon-text-faint] tracking-[1px] uppercase mb-0.5">Coffee Req.</div>
+          <div className="text-[0.7rem] text-[--neon-text-dim]">{metrics.coffeeNeeded} cups</div>
+          <div className="text-[0.35rem] text-[--neon-text-ghost] mt-0.5">To survive this</div>
         </div>
       </div>
 
       {/* SVG Chart — Grafana-style emotional timeline */}
       <div className="px-4 py-3">
-        <svg viewBox="0 0 280 100" className="w-full h-24" preserveAspectRatio="none">
+        <svg viewBox="0 0 280 100" className="w-full h-24" preserveAspectRatio="none" aria-hidden="true">
           {/* Severity band backgrounds */}
           {SEVERITY_BANDS.map((band) => (
             <rect
@@ -183,13 +183,13 @@ export function EmotionalTimeline({ result, translationCount }: EmotionalTimelin
         </svg>
 
         {/* Severity band labels on the right */}
-        <div className="flex justify-between text-[0.38rem] text-[--neon-ghost] mt-1">
+        <div className="flex justify-between text-[0.38rem] text-[--neon-text-ghost] mt-1">
           <span>60 min ago</span>
           <div className="flex gap-3">
-            <span style={{ color: '#44ff8866' }}>CALM</span>
-            <span style={{ color: '#ffaa0066' }}>MOD</span>
-            <span style={{ color: '#ff444466' }}>SEV</span>
-            <span style={{ color: '#ff006666' }}>CRIT</span>
+            <span style={{ color: '#5cff99' }}>CALM</span>
+            <span style={{ color: '#ffbb33' }}>MOD</span>
+            <span style={{ color: '#ff6b6b' }}>SEV</span>
+            <span style={{ color: '#ff5c9d' }}>CRIT</span>
           </div>
           <span>now</span>
         </div>
@@ -198,7 +198,7 @@ export function EmotionalTimeline({ result, translationCount }: EmotionalTimelin
       {/* Burnout risk progress bar */}
       <div className="px-4 py-2 border-t border-[--neon-ghost]">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[0.42rem] text-[--neon-faint] tracking-[2px] uppercase">Burnout Risk Score</span>
+          <span className="text-[0.42rem] text-[--neon-text-faint] tracking-[2px] uppercase">Burnout Risk Score</span>
           <span className="text-[0.5rem] font-bold" style={{ color: burnoutColor }}>{metrics.burnout}%</span>
         </div>
         <div className="h-1.5 bg-[--neon-ghost] overflow-hidden">

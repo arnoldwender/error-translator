@@ -17,11 +17,13 @@ export function AchievementBadges({ achievements, unlocked }: AchievementBadgesP
   return (
     <div className="mb-6 border border-[--neon-ghost] p-4">
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex justify-between items-center text-[0.7rem] tracking-[3px] text-[--neon-dim] uppercase bg-transparent border-none font-[inherit] cursor-pointer p-0"
+        className="w-full flex justify-between items-center text-[0.7rem] tracking-[3px] text-[--neon-text-dim] uppercase bg-transparent border-none font-[inherit] cursor-pointer p-0"
       >
         <span>🎖️ Achievements ({unlocked.length}/{achievements.length})</span>
-        <span className="text-[--neon-faint]">{expanded ? '▲' : '▼'}</span>
+        <span className="text-[--neon-text-faint]">{expanded ? '▲' : '▼'}</span>
       </button>
 
       <AnimatePresence>
@@ -44,14 +46,22 @@ export function AchievementBadges({ achievements, unlocked }: AchievementBadgesP
                     className={`border p-2 text-center ${
                       isUnlocked
                         ? 'border-[--neon-border] bg-[#ff006611]'
-                        : 'border-[--neon-ghost] opacity-40'
+                        : 'border-[--neon-ghost] bg-black'
                     }`}
                   >
-                    <div className="text-lg mb-1">{isUnlocked ? a.icon : '🔒'}</div>
-                    <div className="text-[0.55rem] text-[--neon-dim] tracking-[1px]">
+                    <div className="text-lg mb-1" aria-hidden="true">{isUnlocked ? a.icon : '🔒'}</div>
+                    <div
+                      className={`text-[0.55rem] tracking-[1px] ${
+                        isUnlocked ? 'text-[--neon-text-dim]' : 'text-[--neon-text-ghost]'
+                      }`}
+                    >
                       {a.title}
                     </div>
-                    <div className="text-[0.45rem] text-[--neon-faint] mt-0.5">
+                    <div
+                      className={`text-[0.45rem] mt-0.5 ${
+                        isUnlocked ? 'text-[--neon-text-faint]' : 'text-[--neon-text-ghost]'
+                      }`}
+                    >
                       {isUnlocked ? a.description : '???'}
                     </div>
                   </motion.div>
