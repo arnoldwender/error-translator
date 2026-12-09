@@ -8,7 +8,7 @@ Built by [Arnold Wender](https://arnoldwender.com)
 
 ---
 
-![Screenshot Placeholder](./screenshot.png)
+![Error Translator screenshot](./screenshot.png)
 
 ## What is this?
 
@@ -43,7 +43,6 @@ We've all stared at `Segmentation fault (core dumped)` and felt nothing but conf
 | canvas-confetti | Celebration effects |
 | html2canvas | Share card generation |
 | Web Audio API | Sound effects |
-| Lucide React | Icons |
 
 ## Getting Started
 
@@ -60,6 +59,14 @@ npm run dev
 
 # Build for production
 npm run build
+```
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+npm test
 ```
 
 ## Live Demo
