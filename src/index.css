@@ -3,13 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --neon: #ff0066;
+  --neon: #ff2e82;
+  --neon-text-dim: #ff80b3;
+  --neon-text-faint: #ff5c9d;
+  --neon-text-ghost: #f0488d;
+  --neon-text-muted: #9e9e9e;
   --neon-dim: #ff006688;
   --neon-faint: #ff006644;
   --neon-ghost: #ff006622;
   --neon-whisper: #ff006611;
   --neon-bg: #ff00660a;
-  --neon-border: #ff006633;
+  --neon-border: #ff006644;
   --bg-deep: #000000;
   --bg-panel: #0a0005;
 }
@@ -21,9 +25,28 @@
 body {
   margin: 0;
   background: var(--bg-deep);
+  color: var(--neon);
   font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  background: var(--neon);
+  color: #000000;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
 }
 
 @keyframes blink {
@@ -89,7 +112,7 @@ body {
 }
 
 textarea::placeholder {
-  color: #ff006633;
+  color: var(--neon-text-ghost);
 }
 
 textarea:focus {
@@ -112,4 +135,20 @@ textarea:focus {
 ::selection {
   background: #ff006644;
   color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  button, a, input, textarea, select, [role="button"] {
+    border: 1px solid ButtonText !important;
+    outline-color: Highlight !important;
+  }
 }

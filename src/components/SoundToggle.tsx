@@ -19,13 +19,16 @@ export function SoundToggle({ onToggle }: SoundToggleProps) {
 
   return (
     <motion.button
+      type="button"
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.9 }}
       onClick={handleClick}
-      className="text-[0.65rem] border border-[--neon-border] px-2 py-1 bg-transparent text-[--neon-dim] font-[inherit] cursor-pointer hover:bg-[#ff006622] transition-colors"
+      aria-label={enabled ? 'Mute sound effects' : 'Enable sound effects'}
+      aria-pressed={enabled}
+      className="text-[0.65rem] border border-[--neon-border] px-2 py-1 bg-transparent text-[--neon-text-dim] font-[inherit] cursor-pointer hover:bg-[#ff006622] transition-colors"
       title={enabled ? 'Mute sound effects' : 'Enable sound effects'}
     >
-      {enabled ? '🔊' : '🔇'}
+      <span aria-hidden="true">{enabled ? '🔊' : '🔇'}</span>
     </motion.button>
   );
 }

@@ -24,7 +24,7 @@ export function TranslationLogs({ logs, phase }: TranslationLogsProps) {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.05, duration: 0.3 }}
             style={{
-              color: isComplete ? 'var(--neon)' : 'var(--neon-dim)',
+              color: isComplete ? 'var(--neon)' : 'var(--neon-text-dim)',
               textShadow: '0 0 4px currentColor',
             }}
           >

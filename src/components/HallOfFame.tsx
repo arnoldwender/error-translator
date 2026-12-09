@@ -20,11 +20,13 @@ export function HallOfFame() {
   return (
     <div className="mb-6 border border-[--neon-ghost] p-4">
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex justify-between items-center text-[0.7rem] tracking-[3px] text-[--neon-dim] uppercase bg-transparent border-none font-[inherit] cursor-pointer p-0"
+        className="w-full flex justify-between items-center text-[0.7rem] tracking-[3px] text-[--neon-text-dim] uppercase bg-transparent border-none font-[inherit] cursor-pointer p-0"
       >
         <span>🏆 Error Hall of Fame</span>
-        <span className="text-[--neon-faint]">{expanded ? '▲' : '▼'}</span>
+        <span className="text-[--neon-text-faint]">{expanded ? '▲' : '▼'}</span>
       </button>
 
       <AnimatePresence>
@@ -52,17 +54,18 @@ export function HallOfFame() {
                       {entry.error}
                     </div>
                     {/* Translation */}
-                    <div className="text-[0.7rem] text-[--neon-dim] mb-2 italic leading-relaxed">
+                    <div className="text-[0.7rem] text-[--neon-text-dim] mb-2 italic leading-relaxed">
                       "{entry.translation}"
                     </div>
                     {/* Meta row */}
                     <div className="flex justify-between items-center">
-                      <span className="text-[0.55rem] text-[--neon-faint] tracking-[1px]">
+                      <span className="text-[0.55rem] text-[--neon-text-faint] tracking-[1px]">
                         {meta.icon} {meta.label.toUpperCase()} MODE
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleRelatable(idx)}
-                        className="text-[0.58rem] border border-[--neon-border] px-2 py-0.5 bg-transparent text-[--neon-dim] font-[inherit] cursor-pointer hover:bg-[#ff006622] hover:text-[--neon] transition-colors"
+                        className="text-[0.58rem] border border-[--neon-border] px-2 py-0.5 bg-transparent text-[--neon-text-dim] font-[inherit] cursor-pointer hover:bg-[#ff006622] hover:text-[--neon] transition-colors"
                       >
                         😭 Relatable ({entry.relatableCount.toLocaleString()})
                       </button>

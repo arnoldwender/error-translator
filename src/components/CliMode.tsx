@@ -50,6 +50,12 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
   const [translateCount, setTranslateCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const personaRef = useRef(persona);
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    personaRef.current = persona;
+  }, [persona]);
 
   /* Auto-scroll to bottom when new lines are added */
   useEffect(() => {
@@ -60,23 +66,24 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
 
   /* Focus input when CLI is opened */
   useEffect(() => {
-    if (isActive && inputRef.current) {
-      /* Show welcome message on first open */
-      if (lines.length === 0) {
-        setLines([
-          { text: '  ___  ____  ____  _____  ____', color: 'var(--neon)', bold: true },
-          { text: ' | __|| _ \\| _ \\|_   _||  _ \\', color: 'var(--neon)', bold: true },
-          { text: ' | _| |   /|   /  | |  | |_) |', color: 'var(--neon)', bold: true },
-          { text: ' |___||_|\\_\\|_|\\_\\  |_|  |____/', color: 'var(--neon)', bold: true },
-          { text: '', color: '' },
-          { text: 'Error Translator CLI v6.6.6', color: 'var(--neon)' },
-          { text: 'Because errors have feelings too. Type "help" for commands.', color: '#888888' },
-          { text: `Current persona: ${PERSONA_META[persona].icon} ${PERSONA_META[persona].label}`, color: '#4488ff' },
-          { text: '', color: '' },
-        ]);
-      }
-      setTimeout(() => inputRef.current?.focus(), 100);
+    if (!isActive) return;
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      const activePersona = PERSONA_META[personaRef.current];
+      setLines([
+        { text: '  ___  ____  ____  _____  ____', color: 'var(--neon)', bold: true },
+        { text: ' | __|| _ \\| _ \\|_   _||  _ \\', color: 'var(--neon)', bold: true },
+        { text: ' | _| |   /|   /  | |  | |_) |', color: 'var(--neon)', bold: true },
+        { text: ' |___||_|\\_\\|_|\\_\\  |_|  |____/', color: 'var(--neon)', bold: true },
+        { text: '', color: '' },
+        { text: 'Error Translator CLI v6.6.6', color: 'var(--neon)' },
+        { text: 'Because errors have feelings too. Type "help" for commands.', color: '#9e9e9e' },
+        { text: `Current persona: ${activePersona.icon} ${activePersona.label}`, color: '#6ca4ff' },
+        { text: '', color: '' },
+      ]);
     }
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(focusTimer);
   }, [isActive]);
 
   /* Find a matching error from the database */
@@ -212,7 +219,7 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
         }
 
         newLines.push({ text: '', color: '' });
-        newLines.push({ text: '=========================', color: 'var(--neon-faint)' });
+        newLines.push({ text: '=========================', color: 'var(--neon-text-faint)' });
         break;
       }
     }
@@ -222,9 +229,21 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
     setInput('');
   }, [persona, onPersonaChange, onToggle, findError, translateCount]);
 
-  /* Handle key events for history navigation */
+  /* Handle key events for history navigation and Tab autocomplete */
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Tab') {
+      const trimmed = input.trim();
+      const lower = trimmed.toLowerCase();
+      if (!lower) return;
+      const prefix = lower.startsWith('translate ') ? 'translate ' : '';
+      const query = prefix ? lower.slice(prefix.length).trim() : lower;
+      if (!query) return;
+      const match = ERROR_DATABASE.find((entry) => entry.code.toLowerCase().startsWith(query));
+      if (match) {
+        e.preventDefault();
+        setInput(`${prefix}${match.code}`);
+      }
+    } else if (e.key === 'Enter') {
       processCommand(input);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -250,13 +269,15 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
     <>
       {/* Toggle button — always visible */}
       <motion.button
+        type="button"
+        aria-expanded={isActive}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={onToggle}
         className={`w-full text-[0.6rem] tracking-[2px] uppercase font-[inherit] cursor-pointer border py-2 mb-4 transition-colors ${
           isActive
             ? 'border-[--neon] bg-[#ff006622] text-[--neon]'
-            : 'border-[--neon-ghost] bg-transparent text-[--neon-faint] hover:border-[--neon-border]'
+            : 'border-[--neon-ghost] bg-transparent text-[--neon-text-faint] hover:border-[--neon-border]'
         }`}
       >
         {isActive ? '[ EXIT CLI MODE ]' : '[ > ENTER CLI MODE ]'}
@@ -277,15 +298,15 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-[--neon-ghost]"
               style={{ background: '#0a0008' }}
             >
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
                 <div className="w-2 h-2 rounded-full bg-[#ff4444]" />
                 <div className="w-2 h-2 rounded-full bg-[#ffaa00]" />
                 <div className="w-2 h-2 rounded-full bg-[#44ff88]" />
               </div>
-              <span className="text-[0.45rem] text-[--neon-faint] tracking-[2px]">
+              <span className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px]">
                 error-translator -- zsh -- 80x24
               </span>
-              <span className="text-[0.45rem] text-[--neon-ghost]">
+              <span className="text-[0.45rem] text-[--neon-text-ghost]">
                 {PERSONA_META[persona].icon} {PERSONA_META[persona].label}
               </span>
             </div>
@@ -301,7 +322,7 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
                   key={i}
                   className="leading-relaxed whitespace-pre-wrap"
                   style={{
-                    color: line.color || '#888888',
+                    color: line.color || '#9e9e9e',
                     fontSize: '0.65rem',
                     fontWeight: line.bold ? 700 : 400,
                     paddingLeft: line.indent ? `${line.indent}ch` : undefined,
@@ -319,6 +340,7 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
                 <input
                   ref={inputRef}
                   type="text"
+                  aria-label="CLI command input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -327,7 +349,7 @@ export function CliMode({ isActive, onToggle, persona, onPersonaChange }: CliMod
                   spellCheck={false}
                   autoComplete="off"
                 />
-                <span className="animate-blink text-[--neon]">|</span>
+                <span className="animate-blink text-[--neon]" aria-hidden="true">|</span>
               </div>
             </div>
           </motion.div>

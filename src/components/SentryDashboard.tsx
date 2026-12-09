@@ -48,11 +48,11 @@ const ASSIGNEES = [
 
 /* Status options with emotional flair */
 const STATUSES = [
-  { key: 'unresolved', label: 'Unresolved', color: '#ff4444' },
-  { key: 'resolved', label: 'Resolved', color: '#44ff88' },
-  { key: 'ignored', label: 'Ignored', color: '#888888' },
-  { key: 'cried', label: 'Cried About It', color: '#8844ff' },
-  { key: 'blamed', label: 'Blamed the Framework', color: '#ff8844' },
+  { key: 'unresolved', label: 'Unresolved', color: '#ff6b6b' },
+  { key: 'resolved', label: 'Resolved', color: '#5cff99' },
+  { key: 'ignored', label: 'Ignored', color: '#9e9e9e' },
+  { key: 'cried', label: 'Cried About It', color: '#a77bff' },
+  { key: 'blamed', label: 'Blamed the Framework', color: '#ff9e5e' },
 ];
 
 /* "First seen" options — all absurd */
@@ -81,10 +81,10 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
 
   /* Severity to Sentry-style level mapping */
   const levelMap: Record<number, { label: string; color: string }> = {
-    1: { label: 'INFO', color: '#4488ff' },
-    2: { label: 'WARNING', color: '#ffaa00' },
-    3: { label: 'ERROR', color: '#ff4444' },
-    4: { label: 'FATAL', color: '#ff0066' },
+    1: { label: 'INFO', color: '#6ca4ff' },
+    2: { label: 'WARNING', color: '#ffbb33' },
+    3: { label: 'ERROR', color: '#ff6b6b' },
+    4: { label: 'FATAL', color: '#ff3b8b' },
   };
   const level = levelMap[result.severity] || levelMap[2];
 
@@ -110,7 +110,7 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
             FEELINGS-{issueNumber}
           </span>
         </div>
-        <div className="text-[0.5rem] text-[--neon-faint] tracking-[1px]">
+        <div className="text-[0.5rem] text-[--neon-text-faint] tracking-[1px]">
           EMOTIONAL DEBUG SUITE
         </div>
       </div>
@@ -118,15 +118,15 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
       {/* Stats row */}
       <div className="grid grid-cols-3 border-b border-[--neon-ghost]">
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Events</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Events</div>
           <div className="text-[0.75rem] text-[--neon]">{eventCount.toLocaleString()}</div>
         </div>
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Users Affected</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Users Affected</div>
           <div className="text-[0.75rem] text-[--neon]">just you</div>
         </div>
         <div className="px-3 py-2">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Occurrences/hr</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Occurrences/hr</div>
           <div className="text-[0.75rem] text-[--neon]">{Math.floor(eventCount / 24)}</div>
         </div>
       </div>
@@ -134,21 +134,21 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
       {/* Timeline row */}
       <div className="grid grid-cols-2 border-b border-[--neon-ghost]">
         <div className="px-3 py-2 border-r border-[--neon-ghost]">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">First Seen</div>
-          <div className="text-[0.6rem] text-[--neon-dim] italic">{firstSeen}</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">First Seen</div>
+          <div className="text-[0.6rem] text-[--neon-text-dim] italic">{firstSeen}</div>
         </div>
         <div className="px-3 py-2">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-0.5">Last Seen</div>
-          <div className="text-[0.6rem] text-[--neon-dim]">3 seconds ago</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-0.5">Last Seen</div>
+          <div className="text-[0.6rem] text-[--neon-text-dim]">3 seconds ago</div>
         </div>
       </div>
 
       {/* Frequency graph — mini SVG sparkline */}
       <div className="px-4 py-3 border-b border-[--neon-ghost]">
-        <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-2">
+        <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-2">
           Error Frequency (24h)
         </div>
-        <svg viewBox="0 0 200 60" className="w-full h-12" preserveAspectRatio="none">
+        <svg viewBox="0 0 200 60" className="w-full h-12" preserveAspectRatio="none" aria-hidden="true">
           {/* Grid lines */}
           {[15, 30, 45].map((y) => (
             <line key={y} x1="0" y1={y} x2="200" y2={y} stroke="#ff006611" strokeWidth="0.5" />
@@ -173,7 +173,7 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
             </linearGradient>
           </defs>
         </svg>
-        <div className="flex justify-between text-[0.4rem] text-[--neon-ghost] mt-1">
+        <div className="flex justify-between text-[0.4rem] text-[--neon-text-ghost] mt-1">
           <span>24h ago</span>
           <span>12h ago</span>
           <span>now</span>
@@ -184,13 +184,15 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
       <div className="grid grid-cols-2 gap-0">
         {/* Assignee dropdown */}
         <div className="px-3 py-2 border-r border-[--neon-ghost] relative">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-1">Assigned To</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-1">Assigned To</div>
           <button
+            type="button"
+            aria-expanded={showAssigneeDropdown}
             onClick={() => { setShowAssigneeDropdown(!showAssigneeDropdown); setShowStatusDropdown(false); }}
-            className="w-full text-left text-[0.6rem] text-[--neon-dim] bg-[--bg-panel] border border-[--neon-ghost] px-2 py-1.5 font-[inherit] cursor-pointer hover:border-[--neon-border] transition-colors flex justify-between items-center"
+            className="w-full text-left text-[0.6rem] text-[--neon-text-dim] bg-[--bg-panel] border border-[--neon-ghost] px-2 py-1.5 font-[inherit] cursor-pointer hover:border-[--neon-border] transition-colors flex justify-between items-center"
           >
             <span>{assignee}</span>
-            <span className="text-[--neon-faint]">{showAssigneeDropdown ? '▲' : '▼'}</span>
+            <span className="text-[--neon-text-faint]">{showAssigneeDropdown ? '▲' : '▼'}</span>
           </button>
           {showAssigneeDropdown && (
             <motion.div
@@ -200,10 +202,11 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
             >
               {ASSIGNEES.map((a) => (
                 <button
+                  type="button"
                   key={a}
                   onClick={() => { setAssignee(a); setShowAssigneeDropdown(false); }}
                   className={`w-full text-left text-[0.55rem] px-2 py-1.5 bg-transparent border-none font-[inherit] cursor-pointer transition-colors ${
-                    a === assignee ? 'text-[--neon] bg-[#ff006622]' : 'text-[--neon-dim] hover:bg-[#ff006611]'
+                    a === assignee ? 'text-[--neon] bg-[#ff006622]' : 'text-[--neon-text-dim] hover:bg-[#ff006611]'
                   }`}
                 >
                   {a}
@@ -215,14 +218,16 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
 
         {/* Status dropdown */}
         <div className="px-3 py-2 relative">
-          <div className="text-[0.45rem] text-[--neon-faint] tracking-[2px] uppercase mb-1">Status</div>
+          <div className="text-[0.45rem] text-[--neon-text-faint] tracking-[2px] uppercase mb-1">Status</div>
           <button
+            type="button"
+            aria-expanded={showStatusDropdown}
             onClick={() => { setShowStatusDropdown(!showStatusDropdown); setShowAssigneeDropdown(false); }}
             className="w-full text-left text-[0.6rem] bg-[--bg-panel] border border-[--neon-ghost] px-2 py-1.5 font-[inherit] cursor-pointer hover:border-[--neon-border] transition-colors flex justify-between items-center"
             style={{ color: status.color }}
           >
             <span>{status.label}</span>
-            <span className="text-[--neon-faint]">{showStatusDropdown ? '▲' : '▼'}</span>
+            <span className="text-[--neon-text-faint]">{showStatusDropdown ? '▲' : '▼'}</span>
           </button>
           {showStatusDropdown && (
             <motion.div
@@ -232,6 +237,7 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
             >
               {STATUSES.map((s) => (
                 <button
+                  type="button"
                   key={s.key}
                   onClick={() => { setStatus(s); setShowStatusDropdown(false); }}
                   className="w-full text-left text-[0.55rem] px-2 py-1.5 bg-transparent border-none font-[inherit] cursor-pointer hover:bg-[#ff006611] transition-colors"
@@ -250,7 +256,7 @@ export function SentryDashboard({ result, persona }: SentryDashboardProps) {
         {['emotional-damage', `severity:${result.severity}`, persona, 'needs-therapy', 'wont-fix'].map((tag) => (
           <span
             key={tag}
-            className="text-[0.45rem] px-1.5 py-0.5 border border-[--neon-ghost] text-[--neon-faint] tracking-[1px]"
+            className="text-[0.45rem] px-1.5 py-0.5 border border-[--neon-ghost] text-[--neon-text-faint] tracking-[1px]"
           >
             {tag}
           </span>
